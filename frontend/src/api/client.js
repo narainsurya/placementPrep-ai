@@ -64,4 +64,115 @@ export async function fetchCurrentUser(token) {
   return response.json()
 }
 
+/**
+ * Fetch available company, batch, round, and domain filter options.
+ */
+export async function fetchChatFilters(token) {
+  const response = await fetch(`${API_BASE_URL}/api/chat/filters`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const message = await parseErrorMessage(
+      response,
+      'Failed to load filter options',
+    )
+    throw new Error(message)
+  }
+
+  return response.json()
+}
+
+/**
+ * Stream RAG chatbot responses and source citations over Server-Sent Events (SSE).
+ */
+export async function streamPlacementChat({
+  token,
+  query,
+  filters,
+  topK = null,
+  useHybrid = true,
+  signal,
+  onSources,
+  onDelta,
+  onDone,
+  onError,
+}) {
+  const response = await fetch(`${API_BASE_URL}/api/chat/stream`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      query,
+      filters,
+      top_k: topK,
+      use_hybrid: useHybrid,
+    }),
+    signal,
+  })
+
+  if (!response.ok) {
+    const message = await parseErrorMessage(response, 'Chat request failed')
+    throw new Error(message)
+  }
+
+  if (!response.body) {
+    throw new Error('Streaming is not supported in this browser.')
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+
+  function dispatchBlock(rawBlock) {
+    const lines = rawBlock.split(/\r?\n/)
+    let eventType = 'message'
+    const dataLines = []
+
+    for (const line of lines) {
+      if (line.startsWith('event:')) {
+        eventType = line.slice(6).trim()
+      } else if (line.startsWith('data:')) {
+        dataLines.push(line.slice(5).trim())
+      }
+    }
+
+    if (dataLines.length === 0) return
+    const payload = JSON.parse(dataLines.join('\n'))
+
+    if (eventType === 'sources') {
+      onSources?.(payload)
+    } else if (eventType === 'delta') {
+      onDelta?.(payload.text || '')
+    } else if (eventType === 'done') {
+      onDone?.(payload)
+    } else if (eventType === 'error') {
+      onError?.(payload.detail || 'Streaming failed')
+    }
+  }
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+
+    buffer += decoder.decode(value, { stream: true })
+    const parts = buffer.split(/\r?\n\r?\n/)
+    buffer = parts.pop() || ''
+
+    for (const part of parts) {
+      if (part.trim()) {
+        dispatchBlock(part)
+      }
+    }
+  }
+
+  if (buffer.trim()) {
+    dispatchBlock(buffer)
+  }
+}
+
 export { API_BASE_URL, GOOGLE_CLIENT_ID }

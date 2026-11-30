@@ -52,3 +52,16 @@ def limit_auth_requests(
         window_seconds=settings.auth_rate_limit_window_seconds,
     )
 
+
+def limit_chat_requests(
+    request: Request,
+    settings: Settings = Depends(get_settings),
+) -> None:
+    """Rate-limit chatbot RAG queries per client IP to protect Gemini API quota."""
+    client_host = request.client.host if request.client else "unknown"
+    rate_limiter.check(
+        key=f"chat:{client_host}",
+        max_requests=settings.chat_rate_limit_requests,
+        window_seconds=settings.chat_rate_limit_window_seconds,
+    )
+

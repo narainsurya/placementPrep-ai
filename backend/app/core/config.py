@@ -22,6 +22,17 @@ class Settings(BaseSettings):
     # Rate Limiting
     auth_rate_limit_requests: int = 20
     auth_rate_limit_window_seconds: int = 60
+    chat_rate_limit_requests: int = 30
+    chat_rate_limit_window_seconds: int = 60
+
+    # RAG Pipeline (ChromaDB + Local Embeddings + Gemini)
+    chroma_persist_dir: str = "./data/chroma_db"
+    chroma_collection_name: str = "placement_records"
+    chunks_jsonl_path: str = "./data/processed/chunks.jsonl"
+    embedding_model_name: str = "all-MiniLM-L6-v2"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3-flash-preview"
+    rag_top_k: int = 6
 
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),
