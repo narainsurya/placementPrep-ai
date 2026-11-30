@@ -20,9 +20,11 @@ frontend/.vite/
 
 # Placement data & vector store (never commit raw records or populated DBs)
 backend/data/raw/
+backend/data/processed/
 backend/data/chroma_db/
 *.pdf
 *.docx
+*.jsonl
 
 # IDE / OS
 .vscode/
