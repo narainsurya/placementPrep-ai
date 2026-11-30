@@ -1,6 +1,6 @@
-# PlacementPrep AI — PSG College of Technology
+# PlacementPrep AI — AMCS
 
-An internal AI-powered placement preparation platform for eligible students of PSG College of Technology (`PC`, `PW`, `PD`, `PT`), built using historical placement records (2019–2022 batches).
+An internal AI-powered placement preparation platform for eligible students of PSG College of Technology (`PC`, `PW`, `PD`, `PT`), built using historical placement records (2019–2023 batches).
 
 ## Architecture (Phase 1 Baseline)
 
