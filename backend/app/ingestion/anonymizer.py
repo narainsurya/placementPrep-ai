@@ -27,12 +27,12 @@ ROLE_FOLLOWED_BY_NAME_PATTERN = re.compile(
 LABELED_ROLL_PATTERN = re.compile(
     r"(?im)^((?:roll\s*(?:no\.?|number)|reg(?:istration)?\s*(?:no\.?|number))\s*[:\-]\s*)(.+)$"
 )
-# Matches lines like "Samridhaa R ([REDACTED_ROLL])" or "Harshithaa D - [REDACTED_ROLL]"
+# Matches lines like "Samridhaa R ([REDACTED_ROLL])", "Harshithaa D - [REDACTED_ROLL]", or "ANUVARSHINI SR [REDACTED_ROLL]"
 NAME_WITH_ROLL_LINE_PATTERN = re.compile(
-    r"(?im)^[A-Za-z][A-Za-z.\s]{1,50}?(?:\(\s*\[REDACTED_ROLL\]\s*\)|[-–|:]\s*\[REDACTED_ROLL\])\s*$"
+    r"(?im)^[A-Za-z][A-Za-z.\s]{1,50}?(?:\(\s*\[REDACTED_ROLL\]\s*\)|(?:[-–|:]\s*|\s+)\[REDACTED_ROLL\])\s*$"
 )
 ROLL_WITH_NAME_LINE_PATTERN = re.compile(
-    r"(?im)^\[REDACTED_ROLL\]\s*[-–|:,]\s*[A-Za-z][A-Za-z.\s]{1,50}$"
+    r"(?im)(?:^|[-–|:]\s*)\[REDACTED_ROLL\](?:\s*[-–|:,]\s*|\s+)[A-Za-z][A-Za-z.\s]{1,50}$"
 )
 DECORATIVE_LINE_PATTERN = re.compile(r"(?m)^[_\-*~]{4,}\s*$")
 

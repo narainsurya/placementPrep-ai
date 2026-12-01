@@ -175,4 +175,60 @@ export async function streamPlacementChat({
   }
 }
 
+async function authJsonRequest(path, token, options = {}) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      ...(options.headers || {}),
+    },
+  })
+
+  if (!response.ok) {
+    const message = await parseErrorMessage(response, 'Request failed')
+    throw new Error(message)
+  }
+
+  return response.json()
+}
+
+export function fetchInterviewOptions(token) {
+  return authJsonRequest('/api/interviews/options', token)
+}
+
+export function startInterviewSession(token, config) {
+  return authJsonRequest('/api/interviews/start', token, {
+    method: 'POST',
+    body: JSON.stringify(config),
+  })
+}
+
+export function fetchInterviewSession(token, sessionId) {
+  return authJsonRequest(`/api/interviews/${sessionId}`, token)
+}
+
+export function submitInterviewAnswer(token, sessionId, turnId, answer) {
+  return authJsonRequest(`/api/interviews/${sessionId}/answer`, token, {
+    method: 'POST',
+    body: JSON.stringify({ turn_id: turnId, answer }),
+  })
+}
+
+export function requestInterviewFollowUp(token, sessionId) {
+  return authJsonRequest(`/api/interviews/${sessionId}/follow-up`, token, {
+    method: 'POST',
+  })
+}
+
+export function advanceInterviewSession(token, sessionId) {
+  return authJsonRequest(`/api/interviews/${sessionId}/next`, token, {
+    method: 'POST',
+  })
+}
+
+export function fetchDashboardSummary(token) {
+  return authJsonRequest('/api/dashboard', token)
+}
+
 export { API_BASE_URL, GOOGLE_CLIENT_ID }

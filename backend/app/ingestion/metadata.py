@@ -132,6 +132,17 @@ ROUND_RULES: list[tuple[str, re.Pattern[str]]] = [
 DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
     "DSA": (
         "array",
+        "string",
+        "strings",
+        "matrix",
+        "subarray",
+        "substring",
+        "competitive programming",
+        "coding question",
+        "coding questions",
+        "hash map",
+        "hashmap",
+        "hash table",
         "linked list",
         "binary tree",
         "bst",
@@ -377,7 +388,9 @@ def classify_interview_round(text: str) -> str:
 
 def classify_technical_domain(text: str) -> str:
     """Identify the primary technical domain based on weighted keyword matches."""
-    lowered = text.lower()
+    # Strip URLs first so "https://" in reference links never triggers CN.
+    without_urls = re.sub(r"https?://\S+", " ", text)
+    lowered = without_urls.lower()
     scores: dict[str, int] = {}
 
     for domain, keywords in DOMAIN_KEYWORDS.items():

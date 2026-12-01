@@ -25,7 +25,9 @@ class Settings(BaseSettings):
     chat_rate_limit_requests: int = 30
     chat_rate_limit_window_seconds: int = 60
 
-    # RAG Pipeline (ChromaDB + Local Embeddings + Gemini)
+    # Vector Store, Database & LLM
+    supabase_db_url: str = ""
+    local_sqlite_db_path: str = "./data/processed/question_bank.db"
     chroma_persist_dir: str = "./data/chroma_db"
     chroma_collection_name: str = "placement_records"
     chunks_jsonl_path: str = "./data/processed/chunks.jsonl"
