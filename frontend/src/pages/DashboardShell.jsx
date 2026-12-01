@@ -66,9 +66,10 @@ export function DashboardShell() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-6">
-        {activeTab === 'chatbot' ? (
+        <div className={activeTab === 'chatbot' ? 'block' : 'hidden'}>
           <PlacementChatbot />
-        ) : (
+        </div>
+        {activeTab === 'interview' && (
           <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center">
             <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400">
               Day 2 Roadmap (Phase 7–11)
